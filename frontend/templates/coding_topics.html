@@ -1,0 +1,455 @@
+{% extends "base.html" %}
+
+{% block title %}DSA Practice Arena | Web-Inter-Prep{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --dsa-card-bg: #1e222d;
+        --dsa-card-border: rgba(255, 255, 255, 0.08);
+        --dsa-card-hover: rgba(255, 255, 255, 0.12);
+        --diff-easy: #00b8a3;
+        --diff-medium: #ffc01e;
+        --diff-hard: #ff375f;
+    }
+
+    body {
+        background-color: #0f131a;
+        color: #e6edf3;
+    }
+
+    .dsa-hero {
+        background: linear-gradient(135deg, rgba(30, 38, 56, 0.8) 0%, rgba(15, 19, 26, 0.95) 100%),
+                    radial-gradient(circle at top right, rgba(99, 102, 241, 0.15), transparent 40%);
+        border-radius: 1.25rem;
+        border: 1px solid var(--dsa-card-border);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .dsa-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #6366f1, #3b82f6, #10b981, #f59e0b);
+    }
+
+    .streak-badge {
+        background: linear-gradient(135deg, #ff7a18 0%, #af002d 100%);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 9999px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+        animation: pulseGlow 2.5s infinite;
+    }
+
+    @keyframes pulseGlow {
+        0%, 100% { transform: scale(1); box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35); }
+        50% { transform: scale(1.03); box-shadow: 0 6px 20px rgba(239, 68, 68, 0.6); }
+    }
+
+    .stat-pill {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--dsa-card-border);
+        border-radius: 1rem;
+        padding: 1rem 1.25rem;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stat-pill:hover {
+        transform: translateY(-2px);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .roadmap-banner {
+        background: linear-gradient(90deg, rgba(99, 102, 241, 0.12) 0%, rgba(168, 85, 247, 0.12) 100%);
+        border: 1px solid rgba(139, 92, 246, 0.3);
+        border-radius: 1rem;
+    }
+
+    .topic-card {
+        background: var(--dsa-card-bg);
+        border: 1px solid var(--dsa-card-border);
+        border-radius: 1rem;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        overflow: hidden;
+    }
+
+    .topic-card:hover {
+        border-color: rgba(99, 102, 241, 0.4);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .topic-header {
+        cursor: pointer;
+        padding: 1.25rem;
+        user-select: none;
+    }
+
+    .topic-icon-wrap {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+
+    .diff-badge-easy {
+        background: rgba(0, 184, 163, 0.15);
+        color: var(--diff-easy);
+        border: 1px solid rgba(0, 184, 163, 0.3);
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.2rem 0.55rem;
+        border-radius: 9999px;
+    }
+
+    .diff-badge-medium {
+        background: rgba(255, 192, 30, 0.15);
+        color: var(--diff-medium);
+        border: 1px solid rgba(255, 192, 30, 0.3);
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.2rem 0.55rem;
+        border-radius: 9999px;
+    }
+
+    .diff-badge-hard {
+        background: rgba(255, 55, 95, 0.15);
+        color: var(--diff-hard);
+        border: 1px solid rgba(255, 55, 95, 0.3);
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.2rem 0.55rem;
+        border-radius: 9999px;
+    }
+
+    .problem-row {
+        padding: 0.75rem 1.25rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        transition: background 0.15s ease;
+    }
+
+    .problem-row:hover {
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .progress-bar-custom {
+        height: 6px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 9999px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #10b981, #059669);
+        border-radius: 9999px;
+        transition: width 0.4s ease;
+    }
+
+    .search-input {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--dsa-card-border);
+        color: white;
+        border-radius: 0.75rem;
+        padding: 0.65rem 1rem 0.65rem 2.5rem;
+    }
+
+    .search-input:focus {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        color: white;
+    }
+
+    .filter-btn {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--dsa-card-border);
+        color: #94a3b8;
+        font-size: 0.85rem;
+        border-radius: 9999px;
+        padding: 0.4rem 0.9rem;
+        transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+        background: #6366f1;
+        border-color: #6366f1;
+        color: white;
+    }
+
+    .solved-icon {
+        color: var(--diff-easy);
+        font-size: 1rem;
+    }
+
+    .unsolved-icon {
+        color: rgba(255, 255, 255, 0.2);
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Hero Banner -->
+    <div class="dsa-hero p-4 p-md-5 mb-4">
+        <div class="row align-items-center">
+            <div class="col-lg-7 mb-4 mb-lg-0">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <span class="badge bg-primary bg-opacity-25 text-primary px-3 py-2 rounded-pill">
+                        <i class="fas fa-terminal me-1"></i> Interactive Compiler
+                    </span>
+                    <span class="streak-badge">
+                        <i class="fas fa-fire"></i> {{ streak }} Day Streak
+                    </span>
+                </div>
+                <h1 class="display-6 fw-bold text-white mb-2">DSA Practice Arena</h1>
+                <p class="text-secondary mb-0 fs-6">
+                    Solve high-frequency coding interview problems across 10 core topics. Code in <strong>Python, C++, Java, C, or JavaScript</strong> with live compilation and test grading.
+                </p>
+            </div>
+            
+            <div class="col-lg-5">
+                <div class="row g-2">
+                    <div class="col-6">
+                        <div class="stat-pill text-center">
+                            <div class="text-secondary small fw-semibold text-uppercase">Total Solved</div>
+                            <div class="fs-3 fw-bold text-white mt-1">{{ total_solved|default(0) }} <span class="fs-6 text-muted">/ {{ total_problems|default(0) }}</span></div>
+                            <div class="progress-bar-custom mt-2">
+                                <div class="progress-fill" style="width: {% if total_problems|default(0) > 0 %}{{ (total_solved|default(0) / total_problems|default(0) * 100)|round|int }}{% else %}0{% endif %}%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-pill text-center">
+                            <div class="text-secondary small fw-semibold text-uppercase">Easy</div>
+                            <div class="fs-3 fw-bold text-success mt-1">{{ easy_solved }}</div>
+                            <span class="small text-muted">Beginner core</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-pill text-center">
+                            <div class="text-secondary small fw-semibold text-uppercase">Medium</div>
+                            <div class="fs-3 fw-bold text-warning mt-1">{{ medium_solved }}</div>
+                            <span class="small text-muted">Interview target</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-pill text-center">
+                            <div class="text-secondary small fw-semibold text-uppercase">Hard</div>
+                            <div class="fs-3 fw-bold text-danger mt-1">{{ hard_solved }}</div>
+                            <span class="small text-muted">FAANG mastery</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Roadmap Integration Banner -->
+    {% if roadmap_topic_ids and roadmap_topic_ids|length > 0 %}
+    <div class="roadmap-banner p-3 p-md-4 mb-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <i class="fas fa-route text-warning fs-5"></i>
+                <h6 class="mb-0 fw-bold text-white">Your Career Roadmap Practice Plan</h6>
+                <span class="badge bg-warning text-dark rounded-pill">{{ roadmap_topic_ids|length }} Recommended Topics</span>
+            </div>
+            <p class="text-secondary small mb-0">These topics are prioritized according to your generated AI Career Roadmap.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            {% for t_id in roadmap_topic_ids %}
+            <a href="#topic-{{ t_id }}" class="badge bg-primary bg-opacity-25 text-info text-decoration-none px-3 py-2 rounded-pill border border-info border-opacity-25">
+                <i class="fas fa-star text-warning me-1"></i> {{ t_id|replace('-', ' ')|title }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="roadmap-banner p-3 mb-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <i class="fas fa-compass text-info fs-3"></i>
+            <div>
+                <h6 class="mb-1 fw-bold text-white">Need a structured plan?</h6>
+                <p class="text-secondary small mb-0">Generate a personalized Career Roadmap to get curated DSA topics linked here.</p>
+            </div>
+        </div>
+        <a href="{{ url_for('career_roadmap') }}" class="btn btn-sm btn-outline-info rounded-pill px-3">
+            <i class="fas fa-magic me-1"></i> Generate AI Roadmap
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Controls: Search and Filters -->
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+        <div class="position-relative flex-grow-1" style="max-width: 400px;">
+            <i class="fas fa-search position-absolute text-muted" style="left: 1rem; top: 50%; transform: translateY(-50%);"></i>
+            <input type="text" id="problemSearch" class="form-control search-input" placeholder="Search problems by title, topic, or keyword...">
+        </div>
+        
+        <div class="d-flex flex-wrap gap-2">
+            <button class="filter-btn active" data-filter="all">All ({{ total_problems }})</button>
+            <button class="filter-btn" data-filter="easy">Easy</button>
+            <button class="filter-btn" data-filter="medium">Medium</button>
+            <button class="filter-btn" data-filter="hard">Hard</button>
+            <button class="filter-btn" data-filter="solved">Solved ({{ total_solved }})</button>
+            <button class="filter-btn" data-filter="unsolved">Unsolved</button>
+            {% if roadmap_topic_ids and roadmap_topic_ids|length > 0 %}
+            <button class="filter-btn" data-filter="roadmap">⭐ Roadmap</button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Topics Grid -->
+    <div class="row g-4" id="topicsContainer">
+        {% for topic in topics %}
+        <div class="col-12 topic-wrapper" id="topic-{{ topic.id }}" data-is-roadmap="{{ 'true' if topic.is_roadmap else 'false' }}">
+            <div class="topic-card">
+                <!-- Topic Header Accordion Toggle -->
+                <div class="topic-header d-flex align-items-center justify-content-between" data-bs-toggle="collapse" data-bs-target="#collapse-{{ topic.id }}">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="topic-icon-wrap" style="background: rgba(255, 255, 255, 0.05); color: {{ topic.color }}; border: 1px solid {{ topic.color }}40;">
+                            <i class="fas {{ topic.icon }}"></i>
+                        </div>
+                        <div>
+                            <div class="d-flex align-items-center gap-2">
+                                <h5 class="mb-0 fw-bold text-white">{{ topic.name }}</h5>
+                                {% if topic.is_roadmap %}
+                                <span class="badge bg-warning text-dark rounded-pill small" title="Recommended by your career roadmap">
+                                    <i class="fas fa-star"></i> Roadmap Focus
+                                </span>
+                                {% endif %}
+                            </div>
+                            <p class="text-secondary small mb-0 mt-1">{{ topic.description }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center gap-4">
+                        <div class="text-end d-none d-sm-block">
+                            <span class="small fw-semibold text-secondary">{{ topic.solved }} / {{ topic.total }} Solved</span>
+                            <div class="progress-bar-custom mt-1" style="width: 110px;">
+                                <div class="progress-fill" style="width: {{ topic.progress_percent }}%; background: {{ topic.color }};"></div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-down text-muted transition-transform"></i>
+                    </div>
+                </div>
+
+                <!-- Collapsible Problem List -->
+                <div class="collapse show" id="collapse-{{ topic.id }}">
+                    <div class="problem-list">
+                        {% for problem in topic.problems %}
+                        {% set is_p_solved = problem.solved %}
+                        <div class="problem-row d-flex align-items-center justify-content-between" 
+                             data-difficulty="{{ problem.difficulty|lower }}" 
+                             data-solved="{{ 'true' if is_p_solved else 'false' }}"
+                             data-title="{{ problem.title|lower }}">
+                            <div class="d-flex align-items-center gap-3">
+                                {% if is_p_solved %}
+                                <i class="fas fa-check-circle solved-icon" title="Solved"></i>
+                                {% else %}
+                                <i class="far fa-circle unsolved-icon" title="Not solved yet"></i>
+                                {% endif %}
+                                <a href="{{ url_for('coding_problem_view', problem_id=problem.id) }}" class="text-white fw-medium text-decoration-none hover-primary">
+                                    {{ problem.title }}
+                                </a>
+                            </div>
+                            
+                            <div class="d-flex align-items-center gap-3">
+                                {% if problem.difficulty == 'Easy' %}
+                                <span class="diff-badge-easy">Easy</span>
+                                {% elif problem.difficulty == 'Medium' %}
+                                <span class="diff-badge-medium">Medium</span>
+                                {% else %}
+                                <span class="diff-badge-hard">Hard</span>
+                                {% endif %}
+                                
+                                <a href="{{ url_for('coding_problem_view', problem_id=problem.id) }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1">
+                                    {% if is_p_solved %}Review{% else %}Solve{% endif %} <i class="fas fa-arrow-right ms-1 small"></i>
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('problemSearch');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const problemRows = document.querySelectorAll('.problem-row');
+    const topicWrappers = document.querySelectorAll('.topic-wrapper');
+
+    let currentFilter = 'all';
+    let searchQuery = '';
+
+    function applyFilters() {
+        topicWrappers.forEach(topic => {
+            let visibleCount = 0;
+            const isRoadmap = topic.getAttribute('data-is-roadmap') === 'true';
+            const rows = topic.querySelectorAll('.problem-row');
+
+            rows.forEach(row => {
+                const diff = row.getAttribute('data-difficulty');
+                const solved = row.getAttribute('data-solved') === 'true';
+                const title = row.getAttribute('data-title');
+
+                let matchesSearch = searchQuery === '' || title.includes(searchQuery);
+                let matchesFilter = true;
+
+                if (currentFilter === 'easy' && diff !== 'easy') matchesFilter = false;
+                if (currentFilter === 'medium' && diff !== 'medium') matchesFilter = false;
+                if (currentFilter === 'hard' && diff !== 'hard') matchesFilter = false;
+                if (currentFilter === 'solved' && !solved) matchesFilter = false;
+                if (currentFilter === 'unsolved' && solved) matchesFilter = false;
+                if (currentFilter === 'roadmap' && !isRoadmap) matchesFilter = false;
+
+                if (matchesSearch && matchesFilter) {
+                    row.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            if (visibleCount > 0) {
+                topic.style.display = 'block';
+            } else {
+                topic.style.display = 'none';
+            }
+        });
+    }
+
+    searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value.toLowerCase().trim();
+        applyFilters();
+    });
+
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter = btn.getAttribute('data-filter');
+            applyFilters();
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -2,7 +2,7 @@
 
 ## 🌐 Deploy to Render (Free Hosting)
 
-Your Flask application is now ready for deployment to Render! Follow these steps:
+Your Node.js/Express application is now ready for deployment to Render! Follow these steps:
 
 ### 📋 Prerequisites
 - GitHub account (free)
@@ -38,16 +38,23 @@ Your Flask application is now ready for deployment to Render! Follow these steps
 
 3. **Configure the Service:**
    - **Name:** `web-inter-prep`
-   - **Environment:** `Python 3`
-   - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `gunicorn app_production:app`
+   - **Environment:** `Node`
+   - **Build Command:** `npm install`
+   - **Start Command:** `npm start`
    - **Plan:** Free
 
-4. **Environment Variables (Optional):**
-   - `FLASK_ENV`: `production`
+4. **Environment Variables:**
+   - `NODE_ENV`: `production`
    - `SECRET_KEY`: Generate a random string for security
+   - `GEMINI_API_KEY`: Your Google Gemini API Key (for live AI generation)
+   - `JUDGE0_API_KEY`: *(Optional)* RapidAPI key for Judge0 CE online compilation across 5 languages (leave blank for local native fallback)
+   - `JUDGE0_API_HOST`: `judge0-ce.p.rapidapi.com`
 
 5. **Click "Create Web Service"**
+
+> **Note:** The DSA Coding Playground works automatically out-of-the-box! If `JUDGE0_API_KEY` is not provided, the backend falls back seamlessly to local native compilers (`node`, `python3`, `gcc`, `clang`, `javac`). For cloud environments like Render without preinstalled C++/Java compilers, setting `JUDGE0_API_KEY` from RapidAPI guarantees all 5 languages execute smoothly in isolated sandboxes.
+
+> **Note:** Alternatively, you can deploy via Render Blueprint using the included `render.yaml`.
 
 ### ⏱️ Deployment Time
 - **First deployment:** 5-10 minutes
@@ -76,12 +83,13 @@ https://web-inter-prep.onrender.com
 ### 📱 Features Available After Deployment
 
 ✅ **User Registration & Login**
-✅ **DSA Practice with Solutions**
-✅ **Dashboard with Statistics**
+✅ **NeetCode-style DSA Coding Arena & Online/Offline Compiler** (Python, C++, Java, C, JS)
+✅ **Continuous Streak Counter** (Mock practice + DSA problem submissions)
+✅ **AI Career Roadmap Integration with DSA Practice Path**
+✅ **Dashboard with Comprehensive Statistics & Coding Progress**
 ✅ **Mock Interview System**
-✅ **Career Roadmap**
 ✅ **Resources Section**
-✅ **Responsive Design**
+✅ **Responsive Split-Pane Dark Mode Playground**
 ✅ **Database Persistence**
 
 ### 🛠️ Troubleshooting
@@ -89,13 +97,13 @@ https://web-inter-prep.onrender.com
 **If deployment fails:**
 1. Check Render logs for errors
 2. Ensure all files are committed
-3. Verify requirements.txt is correct
-4. Check if port 5000 is available
+3. Verify `package.json` dependencies and scripts
+4. Check environment variables (`GEMINI_API_KEY`, etc.)
 
 **Common issues:**
-- Database connection errors (normal for first deployment)
-- Missing dependencies (check requirements.txt)
-- Port conflicts (Render handles this automatically)
+- Missing environment variables in Render settings
+- Dependency installation timeout (Render handles standard `npm install`)
+- Missing optional Judge0 credentials (system automatically falls back to local runner)
 
 ### 🔒 Security Notes
 

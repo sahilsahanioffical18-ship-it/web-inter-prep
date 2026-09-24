@@ -19,7 +19,7 @@
             <p class="lead mb-4">Try clicking the "More" button in the navigation bar above to see our enhanced dropdown menu!</p>
             <div class="alert alert-info">
                 <i class="fas fa-info-circle me-2"></i>
-                <strong>Tip:</strong> The "More" menu includes Company Prep, AI Interview, Resume, Calendar, DSA, Resources, and Career Roadmap features.
+                <strong>Tip:</strong> The "More" menu includes Company Prep, AI Interview, Resume, DSA, Resources, and Career Roadmap features.
             </div>
         </div>
     </div>
@@ -31,9 +31,9 @@
                     <i class="fas fa-robot text-primary display-4 mb-3"></i>
                     <h5 class="card-title">AI Interview</h5>
                     <p class="card-text">Experience realistic interview simulations with our AI-powered system. Practice with intelligent questions and get instant feedback.</p>
-                    <button class="btn btn-primary" onclick="showComingSoon('AI Interview')" disabled>
-                        <i class="fas fa-clock me-2"></i>Coming Soon
-                    </button>
+                    <a href="{{ url_for('ai_interview') if session.user_id else url_for('login') }}" class="btn btn-primary">
+                        <i class="fas fa-robot me-2"></i>Start AI Interview
+                    </a>
                 </div>
             </div>
         </div>
@@ -55,15 +55,15 @@
                     <i class="fas fa-building text-info display-4 mb-3"></i>
                     <h5 class="card-title">Company Prep</h5>
                     <p class="card-text">Get company-specific interview preparation materials. Learn about different company cultures and interview processes.</p>
-                    <button class="btn btn-info" onclick="showComingSoon('Company Prep')" disabled>
-                        <i class="fas fa-clock me-2"></i>Coming Soon
-                    </button>
+                    <a href="{{ url_for('company_prep') if session.user_id else url_for('login') }}" class="btn btn-info">
+                        <i class="fas fa-building me-2"></i>Open Company Prep
+                    </a>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="row">
+    <div class="row justify-content-center">
         <div class="col-lg-4 mb-4">
             <div class="card h-100 shadow-sm">
                 <div class="card-body text-center">
@@ -73,18 +73,6 @@
                     <a href="{{ url_for('resume_builder') if session.user_id else url_for('login') }}" class="btn btn-warning">
                         <i class="fas fa-file-alt me-2"></i>Open Builder
                     </a>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-4 mb-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body text-center">
-                    <i class="fas fa-calendar-check text-danger display-4 mb-3"></i>
-                    <h5 class="card-title">Interview Calendar</h5>
-                    <p class="card-text">Organize your interview schedule with our smart calendar. Set reminders and track your preparation progress.</p>
-                    <button class="btn btn-danger" onclick="showComingSoon('Interview Calendar')" disabled>
-                        <i class="fas fa-clock me-2"></i>Coming Soon
-                    </button>
                 </div>
             </div>
         </div>

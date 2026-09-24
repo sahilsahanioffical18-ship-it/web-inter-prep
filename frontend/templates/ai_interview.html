@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}AI Interview - Web-Inter-Prep{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm" style="background:#2f3640;color:#eaeaea;border:0">
+                <div class="card-body">
+                    <h4 class="mb-3"><i class="fas fa-robot me-2"></i>AI Interview</h4>
+                    <div class="mb-3">
+                        <label class="form-label">Role</label>
+                        <input class="form-control" id="role" placeholder="Software Engineer" value="Software Engineer">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Round</label>
+                        <select id="round" class="form-select">
+                            <option value="dsa">DSA</option>
+                            <option value="system">System Design</option>
+                            <option value="behavioral">Behavioral</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Time per Question</label>
+                        <select id="timePerQ" class="form-select">
+                            <option value="60">1 minute</option>
+                            <option value="120" selected>2 minutes</option>
+                            <option value="300">5 minutes</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Difficulty</label>
+                        <select id="difficulty" class="form-select">
+                            <option value="easy">Easy</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="hard">Hard</option>
+                        </select>
+                    </div>
+                    <div class="text-end">
+                        <button id="start" class="btn btn-primary"><i class="fas fa-play me-1"></i>Start Round</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="mb-0">Question</h5>
+                        <div>
+                            <span id="timer" class="badge bg-secondary">00:00</span>
+                            <span id="qCount" class="badge bg-dark ms-2">0</span>
+                        </div>
+                    </div>
+                    <div id="question" class="mb-3 text-muted">Click Start to get a question.</div>
+                    <textarea id="answer" rows="6" class="form-control mb-3" placeholder="Type your answer here..."></textarea>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted" id="guidance"></small>
+                        <div class="btn-group">
+                            <button id="evaluate" class="btn btn-success" disabled><i class="fas fa-check me-1"></i>Submit Answer</button>
+                            <button id="next" class="btn btn-outline-primary" disabled><i class="fas fa-forward me-1"></i>Next Question</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card shadow-sm mt-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="mb-0">Feedback</h5>
+                        <div id="avgScoreWrap" class="d-none">
+                            <span class="me-2 text-muted small">Average</span>
+                            <span id="avgScore" class="badge bg-secondary">0/10</span>
+                        </div>
+                    </div>
+                    <div id="feedback"><small class="text-muted">Evaluation will appear here.</small></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentQuestion = '';
+let timerId = null;
+let remaining = 0;
+let questionNumber = 0;
+const scores = [];
+
+function fmt(seconds){
+    const m = Math.floor(seconds/60).toString().padStart(2,'0');
+    const s = (seconds%60).toString().padStart(2,'0');
+    return `${m}:${s}`;
+}
+
+function startTimer(seconds){
+    clearInterval(timerId);
+    remaining = seconds;
+    const timer = document.getElementById('timer');
+    timer.className = 'badge bg-success';
+    timer.textContent = fmt(remaining);
+    timerId = setInterval(()=>{
+        remaining -= 1;
+        if(remaining <= 0){
+            clearInterval(timerId);
+            document.getElementById('evaluate').click();
+            return;
+        }
+        if(remaining <= 30){ timer.className = 'badge bg-danger'; }
+        else if(remaining <= 60){ timer.className = 'badge bg-warning text-dark'; }
+        timer.textContent = fmt(remaining);
+    },1000);
+}
+
+async function getQuestion(){
+    const btn = document.getElementById('start'); btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Loading...';
+    try{
+        const payload = {role: document.getElementById('role').value, round: document.getElementById('round').value, difficulty: document.getElementById('difficulty').value};
+        const res = await fetch('/api/ai/question',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        const data = await res.json();
+        if(data.error) throw new Error(data.error);
+        currentQuestion = data.question || '';
+        document.getElementById('question').textContent = currentQuestion;
+        document.getElementById('guidance').textContent = data.guidance || '';
+        document.getElementById('evaluate').disabled = false;
+        document.getElementById('next').disabled = true;
+        document.getElementById('feedback').innerHTML = '<small class="text-muted">Write your answer and click Submit.</small>';
+        questionNumber += 1;
+        document.getElementById('qCount').textContent = `Q${questionNumber}`;
+        startTimer(parseInt(document.getElementById('timePerQ').value,10));
+    }catch(e){
+        document.getElementById('question').textContent = 'Failed to load question: '+e.message;
+    }finally{
+        btn.disabled = false; btn.innerHTML = '<i class="fas fa-play me-1"></i>Start Round';
+    }
+}
+
+async function evaluate(){
+    const payload = {role: document.getElementById('role').value, round: document.getElementById('round').value, question: currentQuestion, answer: document.getElementById('answer').value};
+    const btn = document.getElementById('evaluate'); btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Evaluating...';
+    clearInterval(timerId);
+    try{
+        const res = await fetch('/api/ai/evaluate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        const data = await res.json();
+        if(data.error) throw new Error(data.error);
+        const strengths = (data.strengths||[]).map(s=>`<li>${s}</li>`).join('');
+        const improvements = (data.improvements||[]).map(s=>`<li>${s}</li>`).join('');
+        const score = data.score||0; scores.push(score);
+        const avg = (scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1);
+        const avgWrap = document.getElementById('avgScoreWrap');
+        avgWrap.classList.remove('d-none');
+        document.getElementById('avgScore').className = `badge bg-${avg>=7?'success':avg>=5?'warning':'danger'}`;
+        document.getElementById('avgScore').textContent = `${avg}/10`;
+        document.getElementById('feedback').innerHTML = `
+            <div class="d-flex align-items-center mb-2"><div class="me-2 fw-bold">Score:</div><div class="badge bg-${score>=7?'success':score>=5?'warning':'danger'}">${score}/10</div></div>
+            ${strengths?`<h6>Strengths</h6><ul>${strengths}</ul>`:''}
+            ${improvements?`<h6>Improvements</h6><ul>${improvements}</ul>`:''}
+            ${data.verdict?`<h6>Verdict</h6><p>${data.verdict}</p>`:''}
+        `;
+        document.getElementById('next').disabled = false;
+    }catch(e){
+        document.getElementById('feedback').innerHTML = '<div class="alert alert-danger">'+e.message+'</div>';
+    }finally{
+        btn.disabled = false; btn.innerHTML = '<i class="fas fa-check me-1"></i>Submit Answer';
+    }
+}
+
+document.getElementById('start').addEventListener('click', getQuestion);
+
+document.getElementById('evaluate').addEventListener('click', evaluate);
+
+document.getElementById('next').addEventListener('click', ()=>{
+    document.getElementById('answer').value = '';
+    getQuestion();
+});
+</script>
+{% endblock %}

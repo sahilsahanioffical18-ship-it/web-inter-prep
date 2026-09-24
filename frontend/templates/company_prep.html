@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Company Prep - Web-Inter-Prep{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-5 mb-4">
+            <div class="card shadow-sm" style="background:#2f3640;color:#eaeaea;border:0">
+                <div class="card-body">
+                    <h3 class="mb-3"><i class="fas fa-building me-2"></i>Company Prep</h3>
+                    <p class="text-muted">Get a tailored prep brief for a target company and role.</p>
+                    <div class="mb-3">
+                        <label class="form-label">Company</label>
+                        <select class="form-select" id="company">
+                            <option value="">Select company</option>
+                            <option>Google</option><option>Amazon</option><option>Microsoft</option><option>Apple</option>
+                            <option>Meta</option><option>Netflix</option><option>Uber</option><option>Airbnb</option>
+                            <option>Adobe</option><option>Salesforce</option><option>Oracle</option><option>Bloomberg</option>
+                            <option>Goldman Sachs</option><option>Stripe</option><option>DoorDash</option><option>Dropbox</option>
+                            <option>LinkedIn</option><option>Twitter</option><option>Qualcomm</option><option>NVIDIA</option>
+                            <option>PayPal</option><option>Atlassian</option><option>Spotify</option><option>Shopify</option>
+                            <option>Flipkart</option><option>Swiggy</option><option>Zomato</option><option>Ola</option>
+                            <option>JPMC</option><option>Morgan Stanley</option><option>DE Shaw</option><option>Walmart</option>
+                            <option>Target</option><option>Intuit</option><option>VMware</option><option>Cisco</option>
+                            <option>Siemens</option><option>IBM</option><option>Infosys</option><option>TCS</option>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-7 mb-3">
+                            <label class="form-label">Target Role</label>
+                            <input type="text" class="form-control" id="role" placeholder="Software Engineer">
+                        </div>
+                        <div class="col-md-5 mb-3">
+                            <label class="form-label">Years</label>
+                            <input type="number" min="0" max="50" step="0.5" class="form-control" id="years" placeholder="2">
+                            <div class="form-text">0–50 only, decimals allowed.</div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Your Skills (comma separated)</label>
+                        <input type="text" class="form-control" id="skills" placeholder="DSA, Java, System Design">
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <small class="text-muted">Tips: include current stack and target domain.</small>
+                        </div>
+                        <div class="text-end">
+                            <button id="generate-brief" class="btn btn-primary"><i class="fas fa-wand-magic me-1"></i>Generate Brief</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Prep Brief</h5>
+                    <div id="brief" class="" style="min-height:400px">
+                        <p class="text-muted">Enter details and click Generate.</p>
+                    </div>
+                    <div id="actions" class="mt-3 d-none">
+                        <button id="copy-brief" class="btn btn-outline-secondary btn-sm me-2"><i class="fas fa-copy me-1"></i>Copy</button>
+                        <button id="download-brief" class="btn btn-outline-success btn-sm"><i class="fas fa-file-download me-1"></i>Download</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card shadow-sm mt-3">
+                <div class="card-body">
+                    <h5 class="mb-3">Company DSA Focus</h5>
+                    <div id="dsa-list"><small class="text-muted">Generate a brief to load recommended questions.</small></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function esc(s){return (s||'').replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[m]));}
+
+function renderBrief(data){
+    const topics = (data.topics||[]).map(t=>`<li>${esc(t)}</li>`).join('');
+    const qs = (data.sampleQuestions||[]).map(q=>`<li>${esc(q)}</li>`).join('');
+    const resources = (data.resources||[]).map(r=>`<li><a href="${esc(r.url||'#')}" target="_blank">${esc(r.title||r.url||'Resource')}</a></li>`).join('');
+    const hot = (data.hotTopics||[]).map(t=>`<span class="badge bg-light text-dark border me-1 mb-1">${esc(t)}</span>`).join('');
+    const design = (data.designFocus||[]).map(t=>`<li>${esc(t)}</li>`).join('');
+    const beh = (data.behavioralThemes||[]).map(t=>`<li>${esc(t)}</li>`).join('');
+    const checklist = (data.checklist||[]).map(t=>`<li>${esc(t)}</li>`).join('');
+    const html = `
+        <div>
+            ${data.about ? `<h6>About</h6><p>${esc(data.about)}</p>`:''}
+            ${data.culture ? `<h6>Culture</h6><p>${esc(data.culture)}</p>`:''}
+            ${data.interviewFormat ? `<h6>Interview Format</h6><p>${esc(data.interviewFormat)}</p>`:''}
+            ${data.roleExpectations ? `<h6>Role Expectations</h6><p>${esc(data.roleExpectations)}</p>`:''}
+            ${hot ? `<h6>Hot Topics</h6><div>${hot}</div>`:''}
+            ${design ? `<h6>System Design Focus</h6><ul>${design}</ul>`:''}
+            ${topics ? `<h6>Technical Topics</h6><ul>${topics}</ul>`:''}
+            ${beh ? `<h6>Behavioral Focus</h6><ul>${beh}</ul>`:''}
+            ${qs ? `<h6>Sample Questions</h6><ul>${qs}</ul>`:''}
+            ${resources ? `<h6>Resources</h6><ul>${resources}</ul>`:''}
+            ${checklist ? `<h6>Checklist</h6><ul>${checklist}</ul>`:''}
+        </div>`;
+    document.getElementById('brief').innerHTML = html;
+    document.getElementById('actions').classList.remove('d-none');
+}
+
+async function generateBrief(){
+    const btn = document.getElementById('generate-brief');
+    btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Generating...';
+    try{
+        const res = await fetch('/api/company/brief',{
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({
+                company: document.getElementById('company').value,
+                role: document.getElementById('role').value,
+                years: document.getElementById('years').value,
+                skills: document.getElementById('skills').value
+            })
+        });
+        const data = await res.json();
+        if(data.error){ throw new Error(data.error); }
+        renderBrief(data);
+        // Fetch DSA
+        const dsaRes = await fetch('/api/company/dsa',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({company: document.getElementById('company').value})});
+        const dsa = await dsaRes.json();
+        const html = (dsa.questions||[]).map(q=>`<div class="d-flex justify-content-between align-items-center border rounded p-2 mb-2"><div><strong>${esc(q.title)}</strong><div class="text-muted small">${esc(q.level)}</div></div><a class="btn btn-sm btn-outline-primary" target="_blank" href="${esc(q.url)}">Open</a></div>`).join('');
+        document.getElementById('dsa-list').innerHTML = html || '<small class="text-muted">No items.</small>';
+    }catch(e){
+        document.getElementById('brief').innerHTML = '<div class="alert alert-danger">'+e.message+'</div>';
+    }finally{
+        btn.disabled = false; btn.innerHTML = '<i class="fas fa-wand-magic me-1"></i>Generate Brief';
+    }
+}
+
+document.getElementById('generate-brief').addEventListener('click', generateBrief);
+
+document.getElementById('copy-brief').addEventListener('click', async ()=>{
+    const html = document.getElementById('brief').innerText;
+    await navigator.clipboard.writeText(html);
+});
+
+document.getElementById('download-brief').addEventListener('click', ()=>{
+    const blob = new Blob([document.getElementById('brief').innerHTML],{type:'text/html'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'company-prep.html'; a.click();
+    URL.revokeObjectURL(url);
+});
+
+// Load company-specific question sets with Gemini
+const questionsCardHtml = `
+            <div class="card shadow-sm mt-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="mb-0">Company Question Sets</h5>
+                        <button id="ai-load-questions" class="btn btn-sm btn-outline-primary"><i class="fas fa-wand-magic me-1"></i>Ask Gemini</button>
+                    </div>
+                    <div id="company-questions">
+                        <small class="text-muted">Click “Ask Gemini” to load DSA/System/Behavioral question sets for the selected company.</small>
+                    </div>
+                </div>
+            </div>`;
+
+// Append after page load
+document.addEventListener('DOMContentLoaded', ()=>{
+    const col = document.querySelector('.col-lg-7');
+    if(col){
+        const div = document.createElement('div');
+        div.innerHTML = questionsCardHtml;
+        col.appendChild(div.firstChild);
+        document.getElementById('ai-load-questions').addEventListener('click', loadCompanyQuestions);
+    }
+});
+
+async function loadCompanyQuestions(){
+    const company = document.getElementById('company').value;
+    if(!company){ alert('Select a company first'); return; }
+    const btn = document.getElementById('ai-load-questions'); btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Loading...';
+    try{
+        const res = await fetch('/api/company/questions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({company, role: document.getElementById('role').value})});
+        const data = await res.json();
+        if(data.error){ throw new Error(data.error); }
+        const renderGroup = (title, arr)=> `<h6 class=\"mt-2\">${title}</h6>` + (arr||[]).map(q=>`<div class=\"border rounded p-2 mb-2\"><strong>${esc(q.question||'')}</strong>${q.level?`<div class=\"text-muted small\">${esc(q.level)}</div>`:''}</div>`).join('');
+        document.getElementById('company-questions').innerHTML = renderGroup('DSA', data.dsa) + renderGroup('System Design', data.system) + renderGroup('Behavioral', data.behavioral);
+    }catch(e){
+        document.getElementById('company-questions').innerHTML = '<div class="alert alert-danger">'+e.message+'</div>';
+    }finally{ btn.disabled=false; btn.innerHTML='<i class="fas fa-wand-magic me-1"></i>Ask Gemini'; }
+}
+</script>
+{% endblock %}

@@ -162,6 +162,66 @@
         </div>
     </div>
 
+    <!-- DSA Coding Arena Showcase Card -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0" style="background: linear-gradient(135deg, #1e222d 0%, #151922 100%); border-radius: 1rem; border: 1px solid rgba(255, 255, 255, 0.08);">
+                <div class="card-body p-4 text-white">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(99, 102, 241, 0.15); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.3);">
+                                <i class="fas fa-laptop-code"></i>
+                            </div>
+                            <div>
+                                <h4 class="fw-bold mb-1">DSA Coding Arena Progress</h4>
+                                <p class="text-secondary small mb-0">Topic-wise algorithm practice with interactive online compiler</p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25 px-3 py-2 rounded-pill fw-bold">
+                                <i class="fas fa-fire me-1"></i> {{ stats.current_streak if stats else '0' }} Day Streak
+                            </span>
+                            <a href="{{ url_for('coding_arena') }}" class="btn btn-primary rounded-pill px-4">
+                                <i class="fas fa-play me-1"></i> Practice Coding
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-3 col-6">
+                            <div class="p-3 rounded text-center" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06);">
+                                <div class="text-secondary small fw-semibold text-uppercase">Problems Solved</div>
+                                <h3 class="text-white fw-bold mb-0 mt-1">{{ stats.coding_solved if stats else '0' }}</h3>
+                                <small class="text-muted">Total Solved</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="p-3 rounded text-center" style="background: rgba(0, 184, 163, 0.05); border: 1px solid rgba(0, 184, 163, 0.15);">
+                                <div class="text-secondary small fw-semibold text-uppercase">Easy</div>
+                                <h3 class="text-success fw-bold mb-0 mt-1">{{ stats.coding_easy if stats else '0' }}</h3>
+                                <small class="text-muted">Solved</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="p-3 rounded text-center" style="background: rgba(255, 192, 30, 0.05); border: 1px solid rgba(255, 192, 30, 0.15);">
+                                <div class="text-secondary small fw-semibold text-uppercase">Medium</div>
+                                <h3 class="text-warning fw-bold mb-0 mt-1">{{ stats.coding_medium if stats else '0' }}</h3>
+                                <small class="text-muted">Solved</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="p-3 rounded text-center" style="background: rgba(255, 55, 95, 0.05); border: 1px solid rgba(255, 55, 95, 0.15);">
+                                <div class="text-secondary small fw-semibold text-uppercase">Submissions</div>
+                                <h3 class="text-info fw-bold mb-0 mt-1">{{ stats.code_submissions if stats else '0' }}</h3>
+                                <small class="text-muted">Code Runs</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Bottom Section - Recent Interviews -->
     <div class="row">
         <div class="col-12">
@@ -198,14 +258,17 @@
                                     <tr>
                                         <td>
                                             <small class="text-muted">
-                                                {{ interview[2][:10] if interview[2] else 'N/A' }}
+                                                {{ interview.date if interview.date else (interview[2] if interview[2] else 'N/A') }}
                                             </small>
                                         </td>
-                                        <td>{{ interview[0] }}</td>
-                                        <td>{{ interview[1] }}</td>
+                                        <td>{{ interview.total_questions if interview.total_questions is defined else interview[0] }}</td>
+                                        <td>{{ interview.correct_answers if interview.correct_answers is defined else interview[1] }}</td>
                                         <td>
-                                            <span class="badge bg-{{ 'success' if (interview[0] > 0 and (interview[1]/interview[0]*100) >= 70) else 'warning' if (interview[0] > 0 and (interview[1]/interview[0]*100) >= 50) else 'danger' }}">
-                                                {{ "%.1f"|format(interview[1]/interview[0]*100) if interview[0] > 0 else 0 }}%
+                                            {% set total = interview.total_questions if interview.total_questions is defined else interview[0] %}
+                                            {% set correct = interview.correct_answers if interview.correct_answers is defined else interview[1] %}
+                                            {% set scorePct = (correct / total * 100) if total > 0 else 0 %}
+                                            <span class="badge bg-{{ 'success' if scorePct >= 70 else ('warning' if scorePct >= 50 else 'danger') }}">
+                                                {{ scorePct | round(1) }}%
                                             </span>
                                         </td>
                                     </tr>

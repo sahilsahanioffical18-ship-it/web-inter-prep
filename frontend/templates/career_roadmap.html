@@ -87,12 +87,32 @@
                     </form>
                     
                     <!-- Roadmap Output Section (Hidden by default) -->
+                    <!-- Roadmap Output Section (Hidden by default) -->
                     <div id="roadmapOutput" class="mt-5" style="display: none;">
                         <hr class="my-4">
                         <h4 class="text-center mb-4">Your Personalized Career Roadmap</h4>
                         
                         <div id="roadmapStages">
                             <!-- Roadmap content will be populated here -->
+                        </div>
+
+                        <!-- DSA Practice Arena Bridge Card -->
+                        <div id="dsaBridgeCard" class="card shadow-sm border-0 mt-4 text-white text-center p-4 rounded-3" style="background: linear-gradient(135deg, #1e222d 0%, #151922 100%); border: 1px solid rgba(255, 255, 255, 0.1);">
+                            <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
+                                <i class="fas fa-laptop-code text-warning fs-3"></i>
+                                <h4 class="mb-0 fw-bold">Ready to Practice This Roadmap?</h4>
+                            </div>
+                            <p class="text-secondary small mb-3">
+                                We mapped your career roadmap stages directly into core algorithmic problems in the <strong>DSA Coding Arena</strong>.
+                            </p>
+                            <div id="roadmapDsaPills" class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+                                <!-- Populated dynamically -->
+                            </div>
+                            <div>
+                                <button id="btnStartPracticing" class="btn btn-warning btn-lg rounded-pill px-4 fw-bold shadow">
+                                    <i class="fas fa-play me-2"></i>Start Practicing This Roadmap
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -102,9 +122,35 @@
 </div>
 
 <script>
+let currentRoadmapTopics = ['arrays-hashing', 'two-pointers', 'trees', 'dynamic-programming'];
+
 document.getElementById('roadmapForm').addEventListener('submit', function(e) {
     e.preventDefault();
     generateRoadmap();
+});
+
+document.getElementById('btnStartPracticing').addEventListener('click', async function() {
+    const btn = this;
+    const originalHtml = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving to practice queue...';
+    btn.disabled = true;
+
+    try {
+        const resp = await fetch('/api/roadmap/save-topics', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ topics: currentRoadmapTopics })
+        });
+        const data = await resp.json();
+        if (data.success) {
+            window.location.href = '/coding';
+        } else {
+            // Not logged in or error -> still redirect to coding arena
+            window.location.href = '/coding';
+        }
+    } catch (e) {
+        window.location.href = '/coding';
+    }
 });
 
 function generateRoadmap() {
@@ -139,6 +185,20 @@ function generateRoadmap() {
         const roadmapOutput = document.getElementById('roadmapOutput');
         const roadmapStages = document.getElementById('roadmapStages');
         roadmapStages.innerHTML = data.html;
+
+        // Populate DSA Topics Bridge
+        if (data.dsa_topics && data.dsa_topics.length > 0) {
+            currentRoadmapTopics = data.dsa_topics;
+        }
+        const pillsContainer = document.getElementById('roadmapDsaPills');
+        pillsContainer.innerHTML = '';
+        currentRoadmapTopics.forEach(t => {
+            const span = document.createElement('span');
+            span.className = 'badge bg-primary bg-opacity-25 text-info px-3 py-2 rounded-pill border border-info border-opacity-25';
+            span.innerHTML = `<i class="fas fa-star text-warning me-1"></i> ${t.replace(/-/g, ' ').toUpperCase()}`;
+            pillsContainer.appendChild(span);
+        });
+
         roadmapOutput.style.display = 'block';
         roadmapOutput.scrollIntoView({ behavior: 'smooth' });
     })
@@ -151,7 +211,6 @@ function generateRoadmap() {
         submitBtn.disabled = false;
     });
 }
-// Client-side generator removed in favor of server API
 </script>
 <style>
 .ai-roadmap .stage-card .card-header{background:linear-gradient(90deg,#0d6efd,#6610f2)}

@@ -1,52 +1,46 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
 
-# Virtual environments
-venv/
-env/
-ENV/
-
-# Database
+# Database & SQLite files
 *.db
+*.db-shm
+*.db-wal
+*.sqlite
 *.sqlite3
 
 # Environment variables
 .env
 .env.local
 .env.production
+.env.*.local
 
-# IDE
+# Operating System files
+.DS_Store
+Thumbs.db
+
+# IDE & Editors
 .vscode/
 .idea/
 *.swp
 *.swo
 
-# OS
-.DS_Store
-Thumbs.db
-
 # Logs
 *.log
+logs/
 
-# Local development
+# Python (legacy)
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+venv/
+env/
+ENV/
 instance/

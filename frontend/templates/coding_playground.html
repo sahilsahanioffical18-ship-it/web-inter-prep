@@ -1,0 +1,766 @@
+{% extends "base.html" %}
+
+{% block title %}{{ problem.title }} — Coding Playground | Web-Inter-Prep{% endblock %}
+
+{% block extra_css %}
+<!-- CodeMirror CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+
+<style>
+    :root {
+        --editor-bg: #1e1e2e;
+        --panel-bg: #181825;
+        --border-color: rgba(255, 255, 255, 0.08);
+        --diff-easy: #00b8a3;
+        --diff-medium: #ffc01e;
+        --diff-hard: #ff375f;
+    }
+
+    body {
+        background-color: #11111b;
+        color: #cdd6f4;
+        overflow-x: hidden;
+    }
+
+    .playground-container {
+        height: calc(100vh - 76px);
+        min-height: 700px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .top-subnav {
+        background: #181825;
+        border-bottom: 1px solid var(--border-color);
+        padding: 0.6rem 1.25rem;
+    }
+
+    .split-layout {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+    }
+
+    .problem-pane {
+        width: 45%;
+        min-width: 380px;
+        background: #181825;
+        border-right: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .problem-tabs {
+        background: #1e1e2e;
+        border-bottom: 1px solid var(--border-color);
+        padding: 0 1rem;
+    }
+
+    .problem-tab-btn {
+        background: transparent;
+        border: none;
+        color: #a6adc8;
+        padding: 0.75rem 1rem;
+        font-weight: 500;
+        font-size: 0.9rem;
+        border-bottom: 2px solid transparent;
+        transition: all 0.2s ease;
+    }
+
+    .problem-tab-btn.active {
+        color: #89b4fa;
+        border-bottom-color: #89b4fa;
+    }
+
+    .problem-content {
+        padding: 1.5rem;
+        overflow-y: auto;
+        flex: 1;
+    }
+
+    .editor-pane {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: #11111b;
+        overflow: hidden;
+    }
+
+    .editor-toolbar {
+        background: #181825;
+        border-bottom: 1px solid var(--border-color);
+        padding: 0.5rem 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .editor-wrapper {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .CodeMirror {
+        height: 100% !important;
+        font-family: 'JetBrains Mono', 'Fira Code', Menlo, Monaco, Consolas, monospace;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .console-panel {
+        height: 280px;
+        background: #181825;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: column;
+        transition: height 0.2s ease;
+    }
+
+    .console-header {
+        background: #1e1e2e;
+        border-bottom: 1px solid var(--border-color);
+        padding: 0.4rem 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .console-tabs {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .console-tab-btn {
+        background: transparent;
+        border: none;
+        color: #a6adc8;
+        padding: 0.4rem 0.8rem;
+        font-size: 0.85rem;
+        font-weight: 500;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+    }
+
+    .console-tab-btn.active {
+        background: rgba(255, 255, 255, 0.08);
+        color: white;
+    }
+
+    .console-body {
+        flex: 1;
+        padding: 1rem;
+        overflow-y: auto;
+        font-family: 'JetBrains Mono', Menlo, monospace;
+        font-size: 0.88rem;
+    }
+
+    .example-card {
+        background: #1e1e2e;
+        border-left: 3px solid #89b4fa;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .diff-badge-easy {
+        background: rgba(0, 184, 163, 0.15);
+        color: var(--diff-easy);
+        border: 1px solid rgba(0, 184, 163, 0.3);
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 0.25rem 0.65rem;
+        border-radius: 9999px;
+    }
+
+    .diff-badge-medium {
+        background: rgba(255, 192, 30, 0.15);
+        color: var(--diff-medium);
+        border: 1px solid rgba(255, 192, 30, 0.3);
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 0.25rem 0.65rem;
+        border-radius: 9999px;
+    }
+
+    .diff-badge-hard {
+        background: rgba(255, 55, 95, 0.15);
+        color: var(--diff-hard);
+        border: 1px solid rgba(255, 55, 95, 0.3);
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 0.25rem 0.65rem;
+        border-radius: 9999px;
+    }
+
+    .test-status-passed {
+        color: #a6e3a1;
+        font-weight: bold;
+    }
+
+    .test-status-failed {
+        color: #f38ba8;
+        font-weight: bold;
+    }
+
+    .output-box {
+        background: #11111b;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        padding: 0.6rem 0.8rem;
+        color: #cdd6f4;
+        white-space: pre-wrap;
+        word-break: break-all;
+    }
+
+    .btn-run {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: white;
+        font-weight: 500;
+        padding: 0.4rem 1rem;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-run:hover {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 0.4rem 1.25rem;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        transition: all 0.2s ease;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.45);
+        color: white;
+    }
+
+    /* Modal celebratory styling */
+    .solved-modal-content {
+        background: #1e1e2e;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        border-radius: 1.25rem;
+        color: white;
+    }
+
+    @media (max-width: 991px) {
+        .split-layout {
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .problem-pane {
+            width: 100%;
+            min-height: 400px;
+        }
+        .editor-pane {
+            min-height: 600px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="playground-container">
+    <!-- Top Sub-Navigation Bar -->
+    <div class="top-subnav d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+            <a href="{{ url_for('coding_arena') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                <i class="fas fa-arrow-left me-1"></i> Problems
+            </a>
+            <div class="vr bg-secondary opacity-25"></div>
+            <span class="text-white fw-bold">{{ problem.title }}</span>
+            {% if is_solved %}
+            <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 rounded-pill">
+                <i class="fas fa-check-circle me-1"></i> Solved
+            </span>
+            {% endif %}
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+            <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25 px-3 py-2 rounded-pill fw-bold">
+                <i class="fas fa-fire text-danger me-1"></i> {{ streak }} Day Streak
+            </span>
+            <span class="badge bg-primary bg-opacity-25 text-primary border border-primary border-opacity-25 px-3 py-2 rounded-pill">
+                <i class="fas {{ topic.icon }} me-1"></i> {{ topic.name }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Main Split Pane Area -->
+    <div class="split-layout">
+        <!-- Left Pane: Problem Description, Examples, Hints -->
+        <div class="problem-pane">
+            <div class="problem-tabs d-flex align-items-center">
+                <button class="problem-tab-btn active" data-tab="desc">
+                    <i class="fas fa-file-alt me-1"></i> Description
+                </button>
+                <button class="problem-tab-btn" data-tab="hints">
+                    <i class="fas fa-lightbulb me-1"></i> Hints ({{ problem.hints|length }})
+                </button>
+                <button class="problem-tab-btn" data-tab="approach">
+                    <i class="fas fa-brain me-1"></i> Solution Approach
+                </button>
+            </div>
+
+            <div class="problem-content">
+                <!-- Description Tab Content -->
+                <div id="tab-desc" class="tab-view">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <h4 class="mb-0 fw-bold text-white">{{ problem.title }}</h4>
+                        {% if problem.difficulty == 'Easy' %}
+                        <span class="diff-badge-easy">Easy</span>
+                        {% elif problem.difficulty == 'Medium' %}
+                        <span class="diff-badge-medium">Medium</span>
+                        {% else %}
+                        <span class="diff-badge-hard">Hard</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4 text-light leading-relaxed" style="white-space: pre-line;">
+                        {{ problem.description }}
+                    </div>
+
+                    <h6 class="fw-bold text-white mb-2">Examples</h6>
+                    {% for ex in problem.examples %}
+                    <div class="example-card">
+                        <div class="fw-bold small text-secondary mb-1">Example {{ loop.index }}:</div>
+                        <div class="small mb-1"><strong>Input:</strong> <code class="text-info">{{ ex.input }}</code></div>
+                        <div class="small mb-1"><strong>Output:</strong> <code class="text-success">{{ ex.output }}</code></div>
+                        {% if ex.explanation %}
+                        <div class="small text-muted mt-1"><strong>Explanation:</strong> {{ ex.explanation }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <h6 class="fw-bold text-white mb-2 mt-4">Constraints</h6>
+                    <ul class="text-secondary small mb-4">
+                        {% for c in problem.constraints %}
+                        <li class="mb-1"><code>{{ c }}</code></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Hints Tab Content -->
+                <div id="tab-hints" class="tab-view" style="display: none;">
+                    <h5 class="fw-bold text-white mb-3">Guiding Hints</h5>
+                    <div class="accordion" id="hintsAccordion">
+                        {% for hint in problem.hints %}
+                        <div class="accordion-item bg-dark border-secondary border-opacity-25 mb-2 rounded overflow-hidden">
+                            <h2 class="accordion-header" id="heading{{ loop.index }}">
+                                <button class="accordion-button collapsed bg-dark text-white shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#collapseHint{{ loop.index }}">
+                                    <i class="fas fa-lightbulb text-warning me-2"></i> Hint {{ loop.index }}
+                                </button>
+                            </h2>
+                            <div id="collapseHint{{ loop.index }}" class="accordion-collapse collapse" data-bs-parent="#hintsAccordion">
+                                <div class="accordion-body text-secondary small bg-black bg-opacity-25">
+                                    {{ hint }}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Approach Tab Content -->
+                <div id="tab-approach" class="tab-view" style="display: none;">
+                    <h5 class="fw-bold text-white mb-3">Algorithmic Approach</h5>
+                    <div class="p-3 bg-dark rounded border border-secondary border-opacity-25">
+                        <div class="d-flex align-items-center gap-2 mb-2 text-primary fw-bold">
+                            <i class="fas fa-check-double"></i> Optimal Strategy
+                        </div>
+                        <p class="text-light small mb-0">{{ problem.solution_approach }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Pane: Code Editor + Console -->
+        <div class="editor-pane">
+            <!-- Toolbar -->
+            <div class="editor-toolbar">
+                <div class="d-flex align-items-center gap-2">
+                    <select id="languageSelect" class="form-select form-select-sm bg-dark text-white border-secondary border-opacity-25 rounded-3" style="width: 150px;">
+                        <option value="python">Python 3</option>
+                        <option value="cpp">C++ (GCC)</option>
+                        <option value="java">Java (JDK)</option>
+                        <option value="c">C (Clang)</option>
+                        <option value="javascript">JavaScript</option>
+                    </select>
+
+                    <button id="btnResetCode" class="btn btn-sm btn-outline-secondary text-secondary" title="Reset to starter template">
+                        <i class="fas fa-undo me-1"></i> Reset
+                    </button>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <button id="btnRunCode" class="btn-run">
+                        <i class="fas fa-play me-1 text-info"></i> Run Code
+                    </button>
+                    <button id="btnSubmitCode" class="btn-submit">
+                        <i class="fas fa-check me-1"></i> Submit
+                    </button>
+                </div>
+            </div>
+
+            <!-- CodeMirror Editor -->
+            <div class="editor-wrapper">
+                <textarea id="codeEditor"></textarea>
+            </div>
+
+            <!-- Bottom Console / Test Results Panel -->
+            <div class="console-panel" id="consolePanel">
+                <div class="console-header">
+                    <div class="console-tabs">
+                        <button class="console-tab-btn active" data-ctab="tests">
+                            <i class="fas fa-vial me-1"></i> Test Cases
+                        </button>
+                        <button class="console-tab-btn" data-ctab="custom">
+                            <i class="fas fa-edit me-1"></i> Custom Stdin
+                        </button>
+                        <button class="console-tab-btn" data-ctab="output">
+                            <i class="fas fa-terminal me-1"></i> Execution Result
+                        </button>
+                    </div>
+                    <span id="runSpinner" class="spinner-border spinner-border-sm text-primary d-none" role="status"></span>
+                </div>
+
+                <div class="console-body">
+                    <!-- Test Cases View -->
+                    <div id="ctab-tests" class="ctab-view">
+                        <div class="d-flex gap-2 mb-3">
+                            {% for tc in problem.test_cases %}
+                            <button class="btn btn-sm btn-outline-secondary testcase-btn {% if loop.first %}active text-white bg-secondary bg-opacity-25{% endif %}" data-tc-idx="{{ loop.index0 }}">
+                                Case {{ loop.index }}
+                            </button>
+                            {% endfor %}
+                        </div>
+
+                        {% for tc in problem.test_cases %}
+                        <div class="tc-details {% if not loop.first %}d-none{% endif %}" id="tc-detail-{{ loop.index0 }}">
+                            <div class="mb-2">
+                                <label class="small text-muted fw-bold text-uppercase">Standard Input (stdin):</label>
+                                <div class="output-box">{{ tc.stdin }}</div>
+                            </div>
+                            <div>
+                                <label class="small text-muted fw-bold text-uppercase">Expected Output:</label>
+                                <div class="output-box">{{ tc.expected }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Custom Stdin View -->
+                    <div id="ctab-custom" class="ctab-view" style="display: none;">
+                        <label class="small text-muted fw-bold text-uppercase mb-2">Custom Input to pass to stdin:</label>
+                        <textarea id="customStdinInput" class="form-control bg-black text-white border-secondary border-opacity-25 font-monospace small" rows="4" placeholder="Enter custom inputs here..."></textarea>
+                    </div>
+
+                    <!-- Execution Result View -->
+                    <div id="ctab-output" class="ctab-view" style="display: none;">
+                        <div id="outputEmpty" class="text-muted text-center py-4">
+                            Run code or submit to inspect execution results, stdout, and test results.
+                        </div>
+                        <div id="outputContent" class="d-none">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span id="outputStatusBadge" class="fs-6 fw-bold"></span>
+                                <span id="outputTimeBadge" class="small text-muted"></span>
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="small text-muted fw-bold text-uppercase">Standard Output:</label>
+                                <div id="outputStdout" class="output-box"></div>
+                            </div>
+
+                            <div id="outputStderrContainer" class="d-none mb-2">
+                                <label class="small text-danger fw-bold text-uppercase">Stderr / Errors:</label>
+                                <div id="outputStderr" class="output-box text-danger"></div>
+                            </div>
+
+                            <div id="submissionTestResults" class="mt-3 d-none">
+                                <h6 class="fw-bold text-white mb-2">All Test Cases Grade:</h6>
+                                <div id="testCaseGradeList" class="d-flex flex-column gap-2"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: All Tests Passed Celebration -->
+<div class="modal fade" id="congratsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content solved-modal-content text-center p-4">
+            <div class="fs-1 mb-2">🎉 🏆 🚀</div>
+            <h3 class="fw-bold text-white mb-1">Problem Solved!</h3>
+            <p class="text-secondary small mb-3">All test cases passed cleanly. Your coding streak and profile have been updated.</p>
+            <div class="d-flex justify-content-center gap-2">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Stay Here</button>
+                <a href="{{ url_for('coding_arena') }}" class="btn btn-success rounded-pill px-4">Next Problem <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CodeMirror Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+
+<script>
+const starterCodes = {{ problem.starter_code | tojson }};
+const testCases = {{ problem.test_cases | tojson }};
+const problemId = "{{ problem.id }}";
+
+let currentLanguage = 'python';
+let editor;
+
+// Mode mapping for CodeMirror
+const modeMap = {
+    'python': 'python',
+    'cpp': 'text/x-c++src',
+    'java': 'text/x-java',
+    'c': 'text/x-csrc',
+    'javascript': 'javascript'
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Initialize CodeMirror
+    const textarea = document.getElementById('codeEditor');
+    editor = CodeMirror.fromTextArea(textarea, {
+        lineNumbers: true,
+        mode: 'python',
+        theme: 'dracula',
+        matchBrackets: true,
+        autoCloseBrackets: true,
+        tabSize: 4,
+        indentUnit: 4,
+        lineWrapping: true
+    });
+
+    // Set initial starter code
+    editor.setValue(starterCodes[currentLanguage] || '');
+
+    // Left Pane Tab Switching
+    document.querySelectorAll('.problem-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.problem-tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-view').forEach(v => v.style.display = 'none');
+            btn.classList.add('active');
+            const targetId = `tab-${btn.getAttribute('data-tab')}`;
+            const target = document.getElementById(targetId);
+            if (target) target.style.display = 'block';
+        });
+    });
+
+    // Console Tabs Switching
+    document.querySelectorAll('.console-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            switchConsoleTab(btn.getAttribute('data-ctab'));
+        });
+    });
+
+    function switchConsoleTab(tabKey) {
+        document.querySelectorAll('.console-tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.ctab-view').forEach(v => v.style.display = 'none');
+        const activeBtn = document.querySelector(`.console-tab-btn[data-ctab="${tabKey}"]`);
+        if (activeBtn) activeBtn.classList.add('active');
+        const activeView = document.getElementById(`ctab-${tabKey}`);
+        if (activeView) activeView.style.display = 'block';
+    }
+
+    // Language Selector Change
+    const langSelect = document.getElementById('languageSelect');
+    langSelect.addEventListener('change', (e) => {
+        currentLanguage = e.target.value;
+        const mode = modeMap[currentLanguage] || 'python';
+        editor.setOption('mode', mode);
+        editor.setValue(starterCodes[currentLanguage] || '');
+    });
+
+    // Reset Code
+    document.getElementById('btnResetCode').addEventListener('click', () => {
+        if (confirm('Reset code to original template?')) {
+            editor.setValue(starterCodes[currentLanguage] || '');
+        }
+    });
+
+    // Testcase Pill Switching in Console
+    document.querySelectorAll('.testcase-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.testcase-btn').forEach(b => {
+                b.classList.remove('active', 'text-white', 'bg-secondary', 'bg-opacity-25');
+            });
+            btn.classList.add('active', 'text-white', 'bg-secondary', 'bg-opacity-25');
+            const idx = btn.getAttribute('data-tc-idx');
+            document.querySelectorAll('.tc-details').forEach(d => d.classList.add('d-none'));
+            const activeDetail = document.getElementById(`tc-detail-${idx}`);
+            if (activeDetail) activeDetail.classList.remove('d-none');
+        });
+    });
+
+    // Run Code Button Handler
+    const btnRun = document.getElementById('btnRunCode');
+    const btnSubmit = document.getElementById('btnSubmitCode');
+    const spinner = document.getElementById('runSpinner');
+
+    btnRun.addEventListener('click', async () => {
+        const code = editor.getValue();
+        if (!code.trim()) {
+            alert('Please write some code before running.');
+            return;
+        }
+
+        // Determine stdin: check if custom tab has value, else use first test case
+        let stdinVal = document.getElementById('customStdinInput').value;
+        let expectedVal = '';
+        if (!stdinVal && testCases.length > 0) {
+            stdinVal = testCases[0].stdin;
+            expectedVal = testCases[0].expected;
+        }
+
+        spinner.classList.remove('d-none');
+        btnRun.disabled = true;
+
+        try {
+            const resp = await fetch('/api/code/run', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    language: currentLanguage,
+                    code: code,
+                    stdin: stdinVal,
+                    expected_output: expectedVal
+                })
+            });
+            const data = await resp.json();
+            displayRunResult(data);
+            switchConsoleTab('output');
+        } catch (err) {
+            alert('Error executing code: ' + err.message);
+        } finally {
+            spinner.classList.remove('d-none');
+            spinner.classList.add('d-none');
+            btnRun.disabled = false;
+        }
+    });
+
+    // Submit Solution Button Handler
+    btnSubmit.addEventListener('click', async () => {
+        const code = editor.getValue();
+        if (!code.trim()) {
+            alert('Please write some code before submitting.');
+            return;
+        }
+
+        spinner.classList.remove('d-none');
+        btnSubmit.disabled = true;
+
+        try {
+            const resp = await fetch('/api/code/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    problem_id: problemId,
+                    language: currentLanguage,
+                    code: code
+                })
+            });
+            const data = await resp.json();
+            displaySubmitResult(data);
+            switchConsoleTab('output');
+
+            if (data.passed) {
+                const modal = new bootstrap.Modal(document.getElementById('congratsModal'));
+                modal.show();
+            }
+        } catch (err) {
+            alert('Error submitting code: ' + err.message);
+        } finally {
+            spinner.classList.add('d-none');
+            btnSubmit.disabled = false;
+        }
+    });
+
+    function displayRunResult(data) {
+        document.getElementById('outputEmpty').classList.add('d-none');
+        document.getElementById('outputContent').classList.remove('d-none');
+        document.getElementById('submissionTestResults').classList.add('d-none');
+
+        const statusBadge = document.getElementById('outputStatusBadge');
+        if (data.passed) {
+            statusBadge.className = 'fs-6 fw-bold test-status-passed';
+            statusBadge.innerHTML = '<i class="fas fa-check-circle me-1"></i> Passed Test Case';
+        } else if (data.status === 'Accepted' && !data.passed) {
+            statusBadge.className = 'fs-6 fw-bold test-status-failed';
+            statusBadge.innerHTML = '<i class="fas fa-times-circle me-1"></i> Wrong Output';
+        } else {
+            statusBadge.className = 'fs-6 fw-bold text-danger';
+            statusBadge.innerHTML = `<i class="fas fa-exclamation-triangle me-1"></i> ${data.status || 'Execution Error'}`;
+        }
+
+        document.getElementById('outputStdout').innerText = data.stdout || '(no output)';
+        
+        const stderrCont = document.getElementById('outputStderrContainer');
+        if (data.stderr) {
+            stderrCont.classList.remove('d-none');
+            document.getElementById('outputStderr').innerText = data.stderr;
+        } else {
+            stderrCont.classList.add('d-none');
+        }
+    }
+
+    function displaySubmitResult(data) {
+        document.getElementById('outputEmpty').classList.add('d-none');
+        document.getElementById('outputContent').classList.remove('d-none');
+        const subResults = document.getElementById('submissionTestResults');
+        subResults.classList.remove('d-none');
+
+        const statusBadge = document.getElementById('outputStatusBadge');
+        if (data.passed) {
+            statusBadge.className = 'fs-6 fw-bold test-status-passed';
+            statusBadge.innerHTML = `<i class="fas fa-check-double me-1"></i> Accepted (${data.passed_tests}/${data.total_tests} passed)`;
+        } else {
+            statusBadge.className = 'fs-6 fw-bold test-status-failed';
+            statusBadge.innerHTML = `<i class="fas fa-times-circle me-1"></i> Failed (${data.passed_tests}/${data.total_tests} passed)`;
+        }
+
+        const gradeList = document.getElementById('testCaseGradeList');
+        gradeList.innerHTML = '';
+        if (data.results) {
+            data.results.forEach(tc => {
+                const item = document.createElement('div');
+                item.className = 'p-2 rounded bg-black bg-opacity-25 border ' + (tc.passed ? 'border-success border-opacity-25' : 'border-danger border-opacity-25');
+                item.innerHTML = `
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <span class="small fw-bold text-white">Test Case ${tc.test_index}</span>
+                        <span class="badge ${tc.passed ? 'bg-success' : 'bg-danger'}">${tc.passed ? 'Passed' : 'Failed'}</span>
+                    </div>
+                    <div class="small text-muted"><strong>Stdin:</strong> <code>${tc.stdin}</code></div>
+                    <div class="small text-muted"><strong>Expected:</strong> <code>${tc.expected}</code> | <strong>Actual:</strong> <code>${tc.actual || '(none)'}</code></div>
+                    ${tc.stderr ? `<div class="small text-danger mt-1"><strong>Error:</strong> ${tc.stderr}</div>` : ''}
+                `;
+                gradeList.appendChild(item);
+            });
+        }
+    }
+});
+</script>
+{% endblock %}
